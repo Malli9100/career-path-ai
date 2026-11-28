@@ -99,7 +99,7 @@ export async function register(req, res, next) {
       educationLevel,
       collegeName,
       graduationYear,
-      isEmailVerified: !env.requireEmailVerification,
+      isEmailVerified: false,
       emailVerificationToken: hashToken(rawVerifyToken),
       emailVerificationExpires: new Date(Date.now() + 24 * 60 * 60 * 1000),
     });
@@ -107,24 +107,47 @@ export async function register(req, res, next) {
     await UserProgress.create({ userId: user._id });
 
     const verifyUrl = `${env.clientUrl}/verify-email?token=${rawVerifyToken}`;
+    const emailHtml = `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 12px; background-color: #ffffff;">
+        <div style="text-align: center; margin-bottom: 24px;">
+          <h1 style="color: #4f46e5; margin: 0; font-size: 26px;">CareerPath AI</h1>
+          <p style="color: #64748b; font-size: 14px; margin-top: 4px;">Personalized Career Preparation & Readiness Platform</p>
+        </div>
+        <div style="padding: 20px; background-color: #f8fafc; border-radius: 8px; margin-bottom: 24px;">
+          <h2 style="color: #0f172a; margin-top: 0; font-size: 18px;">Hello, ${user.fullName}!</h2>
+          <p style="color: #334155; font-size: 15px; line-height: 1.6;">
+            Thank you for registering. To access your student dashboard, customized practice quizzes, and mock interviews, please confirm your email address.
+          </p>
+          <div style="text-align: center; margin: 30px 0;">
+            <a href="${verifyUrl}" style="background-color: #4f46e5; color: #ffffff; text-decoration: none; padding: 14px 28px; border-radius: 8px; font-weight: bold; font-size: 15px; display: inline-block;">
+              Confirm Email Address
+            </a>
+          </div>
+          <p style="color: #64748b; font-size: 13px; line-height: 1.5;">
+            You can verify your email on your phone, tablet, or desktop browser. If the button above does not work, copy and paste this link into your browser:
+          </p>
+          <p style="word-break: break-all; color: #4f46e5; font-size: 13px;">
+            <a href="${verifyUrl}" style="color: #4f46e5;">${verifyUrl}</a>
+          </p>
+        </div>
+        <p style="color: #94a3b8; font-size: 12px; text-align: center; margin: 0;">
+          This link will expire in 24 hours. If you did not create an account, you can ignore this email.
+        </p>
+      </div>
+    `;
+
     const emailResult = await sendEmail({
       to: user.email,
-      subject: 'Verify your CareerPath AI account',
-      text: `Welcome to CareerPath AI, ${user.fullName}! Verify your email here: ${verifyUrl}`,
-      html: `<p>Welcome to <strong>CareerPath AI</strong>, ${user.fullName}!</p><p><a href="${verifyUrl}">Click here to verify your email</a></p>`,
+      subject: 'Action Required: Confirm your CareerPath AI account',
+      text: `Hello ${user.fullName}!\n\nPlease confirm your email address by visiting this link: ${verifyUrl}\n\nThis confirmation works on both mobile and desktop. Once confirmed, you can log in to your account.`,
+      html: emailHtml,
     });
 
-    const token = signToken(user);
-
     return res.status(201).json({
-      message: env.requireEmailVerification
-        ? 'Registration successful. Please verify your email address.'
-        : 'Registration successful! Welcome to CareerPath AI.',
-      token,
-      user: user.toSafeJSON(),
-      ...(emailResult.previewLogged && env.nodeEnv !== 'production'
-        ? { verificationTokenPreview: rawVerifyToken }
-        : {}),
+      message: 'Registration successful! A confirmation email has been sent to your inbox. Please confirm your email before logging in.',
+      requiresVerification: true,
+      email: user.email,
+      verificationTokenPreview: rawVerifyToken,
     });
   } catch (err) {
     next(err);
@@ -149,10 +172,11 @@ export async function login(req, res, next) {
       return res.status(401).json({ message: 'Invalid email or password.' });
     }
 
-    if (env.requireEmailVerification && !user.isEmailVerified) {
+    if (!user.isEmailVerified) {
       return res.status(403).json({
-        message: 'Please verify your email address before logging in.',
+        message: 'Your email address is not verified yet. Please check your inbox and click the confirmation link to activate your account.',
         requiresVerification: true,
+        email: user.email,
       });
     }
 

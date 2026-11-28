@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { UserPlus, ArrowRight } from 'lucide-react';
+import { UserPlus, ArrowRight, MailCheck, CheckCircle2, Sparkles } from 'lucide-react';
 import { PublicNavbar } from '../../components/layout/PublicNavbar.jsx';
 import { apiClient, getApiErrorMessage } from '../../api/client.js';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -32,6 +32,10 @@ export function RegisterPage() {
   const { showToast } = useToast();
   const navigate = useNavigate();
 
+  const [registeredSuccess, setRegisteredSuccess] = useState(false);
+  const [registeredEmail, setRegisteredEmail] = useState('');
+  const [devVerifyToken, setDevVerifyToken] = useState('');
+
   const updateField = (key) => (e) => setForm((prev) => ({ ...prev, [key]: e.target.value }));
 
   const handleSubmit = async (e) => {
@@ -48,15 +52,89 @@ export function RegisterPage() {
         ...form,
         graduationYear: Number(form.graduationYear),
       });
-      setSession(res.data.token, res.data.user);
-      showToast('Account created! Choose your career goal to begin.', 'success');
-      navigate('/explore', { replace: true });
+      setRegisteredSuccess(true);
+      setRegisteredEmail(form.email);
+      if (res.data.verificationTokenPreview) {
+        setDevVerifyToken(res.data.verificationTokenPreview);
+      }
+      showToast('Registration successful! Please check your email to confirm your account.', 'success');
     } catch (err) {
       setError(getApiErrorMessage(err));
     } finally {
       setSubmitting(false);
     }
   };
+
+  const handleResend = async () => {
+    try {
+      const res = await apiClient.post('/auth/resend-verification', { email: registeredEmail });
+      showToast(res.data.message || 'Verification email resent!', 'success');
+      if (res.data.verificationTokenPreview) {
+        setDevVerifyToken(res.data.verificationTokenPreview);
+      }
+    } catch (err) {
+      showToast(getApiErrorMessage(err), 'error');
+    }
+  };
+
+  if (registeredSuccess) {
+    return (
+      <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950">
+        <PublicNavbar />
+        <div className="flex-1 flex items-center justify-center px-4 py-12">
+          <div className="card-surface w-full max-w-lg p-6 sm:p-8 text-center animate-fade-in shadow-xl border border-indigo-100 dark:border-indigo-900/40">
+            <div className="w-16 h-16 rounded-2xl bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto mb-4 ring-8 ring-indigo-50/50 dark:ring-indigo-950/30">
+              <MailCheck className="w-8 h-8" />
+            </div>
+            <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">
+              Check Your Inbox!
+            </h1>
+            <p className="text-sm text-slate-600 dark:text-slate-300 mt-2 max-w-md mx-auto">
+              We sent a verification link to <strong className="text-indigo-600 dark:text-indigo-400">{registeredEmail}</strong>.
+            </p>
+
+            <div className="my-6 p-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-left text-xs text-amber-900 dark:text-amber-200 space-y-2">
+              <div className="flex items-center gap-2 font-bold text-sm">
+                <CheckCircle2 className="w-4 h-4 text-amber-600" /> Confirmation Required Before Login
+              </div>
+              <p>
+                1. Open the email app on your <strong>mobile phone or computer</strong>.<br />
+                2. Click the <strong>Confirm Email Address</strong> button in the email.<br />
+                3. Once verified, you will be redirected to log in directly into your personalized dashboard.
+              </p>
+            </div>
+
+            {devVerifyToken && (
+              <div className="mb-6 p-3.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-left text-xs text-indigo-900 dark:text-indigo-300">
+                <p className="font-bold flex items-center gap-1.5 mb-1">
+                  <Sparkles className="w-3.5 h-3.5" /> Quick Dev Verification Link:
+                </p>
+                <Link
+                  to={`/verify-email?token=${devVerifyToken}`}
+                  className="text-indigo-600 dark:text-indigo-400 font-semibold underline break-all hover:text-indigo-800"
+                >
+                  Click here to confirm directly on this device
+                </Link>
+              </div>
+            )}
+
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <button
+                type="button"
+                onClick={handleResend}
+                className="btn-secondary text-xs py-2.5 px-4"
+              >
+                Resend Email
+              </button>
+              <Link to="/login" className="btn-primary text-xs py-2.5 px-6">
+                Go to Sign In
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950">

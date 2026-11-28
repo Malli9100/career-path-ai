@@ -9,6 +9,7 @@ import {
   buildRecommendations,
   updateUserProgressAfterQuiz,
 } from '../services/analyticsService.js';
+import { generateWeakTopicExplanation } from '../services/aiService.js';
 
 export const generateQuizSchema = z.object({
   targetType: z.enum(['role', 'exam']),
@@ -241,14 +242,45 @@ export async function submitQuiz(req, res, next) {
       });
     }
 
-    const topicBreakdown = Array.from(topicMap.values()).map((tb) => {
-      const percentage = Math.round((tb.correct / Math.max(1, tb.total)) * 100);
-      return {
-        ...tb,
-        percentage,
-        status: classifyTopicStatus(percentage),
-      };
-    });
+    const topicBreakdown = await Promise.all(
+      Array.from(topicMap.values()).map(async (tb) => {
+        const percentage = Math.round((tb.correct / Math.max(1, tb.total)) * 100);
+        const status = classifyTopicStatus(percentage);
+        let aiExplanation = '';
+        let aiSource = '';
+
+        // If score is low (< 75% i.e. YELLOW or RED), automatically generate AI diagnostic concept explanation
+        if (status === 'RED' || status === 'YELLOW') {
+          try {
+            const material = await LearningMaterial.findOne({
+              targetId: attempt.targetId,
+              topicSlug: tb.topicSlug,
+              isActive: true,
+            }).lean();
+
+            const explanationResult = await generateWeakTopicExplanation({
+              topicName: tb.topicName,
+              targetName: attempt.targetName,
+              educationLevel: req.user?.educationLevel || 'B.Tech Student',
+              accuracyPercentage: percentage,
+              material,
+            });
+            aiExplanation = explanationResult.explanation;
+            aiSource = explanationResult.source;
+          } catch (explainErr) {
+            console.error('Error generating AI topic explanation:', explainErr);
+          }
+        }
+
+        return {
+          ...tb,
+          percentage,
+          status,
+          aiExplanation,
+          aiSource,
+        };
+      })
+    );
 
     const scorePercentage = Math.round(
       (correctCount / Math.max(1, attempt.totalQuestions)) * 100

@@ -26,6 +26,8 @@ const topicBreakdownSchema = new mongoose.Schema(
     unanswered: { type: Number, required: true },
     percentage: { type: Number, required: true },
     status: { type: String, enum: ['GREEN', 'YELLOW', 'RED'], required: true },
+    aiExplanation: { type: String, default: '' },
+    aiSource: { type: String, default: '' },
   },
   { _id: false }
 );

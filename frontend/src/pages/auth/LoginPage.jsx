@@ -11,6 +11,8 @@ export function LoginPage() {
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [unverifiedEmail, setUnverifiedEmail] = useState('');
+  const [resending, setResending] = useState(false);
 
   const { setSession } = useAuth();
   const { showToast } = useToast();
@@ -21,6 +23,7 @@ export function LoginPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setUnverifiedEmail('');
     setSubmitting(true);
     try {
       const res = await apiClient.post('/auth/login', { email, password });
@@ -32,9 +35,26 @@ export function LoginPage() {
         navigate(res.data.user.role === 'admin' ? '/admin' : '/dashboard', { replace: true });
       }
     } catch (err) {
-      setError(getApiErrorMessage(err));
+      const msg = getApiErrorMessage(err);
+      setError(msg);
+      if (err.response?.status === 403 && err.response?.data?.requiresVerification) {
+        setUnverifiedEmail(err.response?.data?.email || email);
+      }
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleResendVerification = async () => {
+    if (!unverifiedEmail) return;
+    setResending(true);
+    try {
+      const res = await apiClient.post('/auth/resend-verification', { email: unverifiedEmail });
+      showToast(res.data.message || 'Verification email resent! Please check your inbox.', 'success');
+    } catch (err) {
+      showToast(getApiErrorMessage(err), 'error');
+    } finally {
+      setResending(false);
     }
   };
 
@@ -61,8 +81,23 @@ export function LoginPage() {
           </div>
 
           {error && (
-            <div className="mb-4 rounded-lg border border-rose-200 bg-rose-50 dark:border-rose-800 dark:bg-rose-950/50 px-3.5 py-2.5 text-sm text-rose-700 dark:text-rose-300">
-              {error}
+            <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 dark:border-rose-800 dark:bg-rose-950/50 p-4 text-sm text-rose-700 dark:text-rose-300 space-y-2">
+              <p>{error}</p>
+              {unverifiedEmail && (
+                <div className="pt-2 border-t border-rose-200 dark:border-rose-800">
+                  <p className="text-xs text-rose-600 dark:text-rose-400 mb-2">
+                    Didn't receive the verification email or did it expire?
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleResendVerification}
+                    disabled={resending}
+                    className="text-xs font-bold underline hover:text-rose-900 dark:hover:text-rose-100 disabled:opacity-50"
+                  >
+                    {resending ? 'Sending link...' : 'Resend Confirmation Email to ' + unverifiedEmail}
+                  </button>
+                </div>
+              )}
             </div>
           )}
 

@@ -120,7 +120,46 @@ test('Different quiz attempts receive randomized orders and questions', async ()
   assert.equal(attempt1.body.questions[0].options.length, 4);
 });
 
-test('Server scores quiz, calculates topic breakdown, and updates user progress', async () => {
+test('Student registration requires email confirmation before login and allows confirmation from mobile/web', async () => {
+  const email = `newstudent_${Date.now()}@college.edu`;
+  const regRes = await request(app).post('/api/auth/register').send({
+    fullName: 'Test Student',
+    email,
+    password: 'Password@123',
+    confirmPassword: 'Password@123',
+    educationLevel: 'B.Tech 3rd Year',
+    collegeName: 'SV University',
+    graduationYear: 2026,
+  });
+
+  assert.equal(regRes.status, 201);
+  assert.equal(regRes.body.requiresVerification, true);
+  assert.ok(regRes.body.verificationTokenPreview, 'Preview verify token provided');
+
+  // Attempting to login BEFORE email verification must be blocked
+  const unverifiedLogin = await request(app).post('/api/auth/login').send({
+    email,
+    password: 'Password@123',
+  });
+  assert.equal(unverifiedLogin.status, 403);
+  assert.equal(unverifiedLogin.body.requiresVerification, true);
+
+  // Confirm email using verification link token (simulating opening link on mobile or browser)
+  const verifyRes = await request(app).post('/api/auth/verify-email').send({
+    token: regRes.body.verificationTokenPreview,
+  });
+  assert.equal(verifyRes.status, 200);
+
+  // After verification, student can login successfully
+  const verifiedLogin = await request(app).post('/api/auth/login').send({
+    email,
+    password: 'Password@123',
+  });
+  assert.equal(verifiedLogin.status, 200);
+  assert.ok(verifiedLogin.body.token);
+});
+
+test('Server scores quiz, calculates topic breakdown, and automatically generates AI concept explanation for low marks', async () => {
   const genRes = await request(app)
     .post('/api/quizzes/generate')
     .set('Authorization', `Bearer ${studentToken}`)
@@ -129,10 +168,10 @@ test('Server scores quiz, calculates topic breakdown, and updates user progress'
   const attemptId = genRes.body.attemptId;
   const questions = genRes.body.questions;
 
-  // Submit answers: pick option 0 for first 8, leave 2 unanswered
+  // Submit answers intentionally picking option 0 for only 2 questions, leaving 8 unanswered (low score)
   const answers = questions.map((q, idx) => ({
     questionId: q.questionId,
-    selectedDisplayIndex: idx < 8 ? 0 : null,
+    selectedDisplayIndex: idx < 2 ? 0 : null,
   }));
 
   const submitRes = await request(app)
@@ -147,6 +186,14 @@ test('Server scores quiz, calculates topic breakdown, and updates user progress'
   assert.ok(typeof submitRes.body.scorePercentage === 'number');
   assert.equal(submitRes.body.totalQuestions, 10);
   assert.ok(submitRes.body.topicBreakdown.length > 0);
+
+  // Check that weak topics (status RED or YELLOW) have concept explanation provided
+  const weakTopics = submitRes.body.topicBreakdown.filter(
+    (t) => t.status === 'RED' || t.status === 'YELLOW'
+  );
+  assert.ok(weakTopics.length > 0);
+  assert.ok(weakTopics[0].aiExplanation, 'AI explanation generated for low mark topic');
+  assert.ok(weakTopics[0].aiExplanation.length > 20);
 
   // Check prevent duplicate submission
   const dupRes = await request(app)

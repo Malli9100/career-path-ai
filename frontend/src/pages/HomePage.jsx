@@ -42,43 +42,47 @@ export function HomePage() {
       <PublicNavbar />
 
       {/* Hero Section */}
-      <section className="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+      <section className="relative border-b border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-950 overflow-hidden">
+        <div className="absolute inset-0 hero-glow pointer-events-none" />
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-24">
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 text-xs font-semibold mb-5">
-              <Sparkles className="w-3.5 h-3.5" />
-              Built for B.Tech 1st–4th Year Students & Graduates
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-indigo-50 to-indigo-100/60 dark:from-indigo-950/80 dark:to-indigo-900/40 border border-indigo-200 dark:border-indigo-800/80 text-indigo-700 dark:text-indigo-300 text-xs font-semibold mb-6 shadow-sm">
+              <Sparkles className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+              Tailored for B.Tech 1st–4th Year & Graduates
             </div>
-            <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
-              Personalized Career Preparation for{' '}
-              <span className="text-indigo-600 dark:text-indigo-400">Software Roles</span> &{' '}
-              <span className="text-indigo-600 dark:text-indigo-400">Government Exams</span>
+            <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.12]">
+              Elevate Your Prep for{' '}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-indigo-500 to-indigo-700 dark:from-indigo-400 dark:via-indigo-300 dark:to-indigo-400">
+                Software Roles
+              </span>{' '}
+              &{' '}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-600 via-orange-500 to-amber-600 dark:from-amber-400 dark:via-orange-300 dark:to-amber-400">
+                Govt Examinations
+              </span>
             </h1>
-            <p className="mt-5 text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed">
-              Stop practicing generic question sets. CareerPath AI generates dynamic, role-specific
-              10-question assessments, pinpoints weak topics, guides concept recovery, and prepares
-              you with structured mock interviews.
+            <p className="mt-6 text-lg sm:text-xl text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
+              Say goodbye to generic mock tests. CareerPath AI generates role-specific 10-question assessments, pinpoints low marks, auto-explains weak concepts like an AI mentor, and prepares you for real technical & HR interviews.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
-              <Link to={user ? '/dashboard' : '/register'} className="btn-primary px-6 py-3 text-base">
-                {user ? 'Open My Dashboard' : 'Create Free Student Account'}
-                <ArrowRight className="w-4 h-4" />
+              <Link to={user ? '/dashboard' : '/register'} className="btn-primary px-7 py-3.5 text-base shadow-lg shadow-indigo-500/20">
+                {user ? 'Open My Dashboard' : 'Start Preparing Free'}
+                <ArrowRight className="w-5 h-5 ml-1" />
               </Link>
-              <a href="#government-exams" className="btn-secondary px-5 py-3 text-base">
-                Explore Exams & Job Roles
+              <a href="#government-exams" className="btn-secondary px-6 py-3.5 text-base">
+                Explore Tracks
               </a>
             </div>
 
-            <div className="mt-10 grid grid-cols-2 sm:grid-cols-4 gap-4 pt-8 border-t border-slate-200 dark:border-slate-800">
+            <div className="mt-12 grid grid-cols-2 sm:grid-cols-4 gap-6 pt-8 border-t border-slate-200/80 dark:border-slate-800">
               {[
                 { label: 'Govt Exam Tracks', value: '8+' },
                 { label: 'Software Job Roles', value: '12+' },
-                { label: 'Randomized Quizzes', value: '10 Qs / Try' },
-                { label: 'Weak Topic Recovery', value: 'Adaptive' },
+                { label: 'Adaptive Quizzes', value: '10 Qs / Try' },
+                { label: 'AI Weak Topic Help', value: 'Automated' },
               ].map((stat) => (
                 <div key={stat.label}>
-                  <p className="text-xl font-bold text-slate-900 dark:text-white">{stat.value}</p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">{stat.label}</p>
+                  <p className="text-2xl font-black text-slate-900 dark:text-white">{stat.value}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">{stat.label}</p>
                 </div>
               ))}
             </div>
