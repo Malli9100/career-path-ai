@@ -9,7 +9,7 @@ import { LearningMaterial } from '../models/LearningMaterial.js';
 import { MockInterview } from '../models/MockInterview.js';
 import { UserProgress } from '../models/UserProgress.js';
 import { SOFTWARE_ROLES_DATA, GOVERNMENT_EXAMS_DATA } from './seedCatalog.js';
-import { LEARNING_MATERIALS_BY_SLUG, MOCK_INTERVIEWS_SEED } from './seedContent.js';
+import { LEARNING_MATERIALS_BY_SLUG, MOCK_INTERVIEWS_SEED, TOPIC_YOUTUBE_RESOURCES } from './seedContent.js';
 
 async function seedTrack(trackData, targetType) {
   const TrackModel = targetType === 'role' ? Role : Examination;
@@ -89,6 +89,12 @@ async function seedTrack(trackData, targetType) {
     const topicDoc = topicMap.get(mat.topicSlug);
     if (!topicDoc) continue;
     coveredSlugs.add(mat.topicSlug);
+    const yt = TOPIC_YOUTUBE_RESOURCES[mat.topicSlug] || {
+      url: `https://www.youtube.com/results?search_query=${encodeURIComponent(mat.title + ' tutorial')}`,
+      title: `${mat.title} Complete Tutorial`,
+      channel: 'Curated Preparation Video',
+    };
+
     await LearningMaterial.create({
       title: mat.title,
       summary: mat.summary,
@@ -96,6 +102,7 @@ async function seedTrack(trackData, targetType) {
       realWorldExamples: mat.realWorldExamples,
       keyTakeaways: mat.keyTakeaways,
       interviewQuestions: mat.interviewQuestions,
+      youtubeVideo: yt,
       difficulty: mat.difficulty,
       estimatedMinutes: mat.estimatedMinutes,
       targetType,
@@ -111,6 +118,12 @@ async function seedTrack(trackData, targetType) {
   // Ensure every topic has at least one beginner-friendly learning material for weak-topic recovery
   for (const [slug, topicDoc] of topicMap.entries()) {
     if (coveredSlugs.has(slug)) continue;
+    const yt = TOPIC_YOUTUBE_RESOURCES[slug] || {
+      url: `https://www.youtube.com/results?search_query=${encodeURIComponent(topicDoc.name + ' tutorial for ' + trackData.name)}`,
+      title: `${topicDoc.name} Concept Masterclass`,
+      channel: 'Recommended Tech / Exam Video',
+    };
+
     await LearningMaterial.create({
       title: `${topicDoc.name} — Core Concept & Recovery Guide`,
       summary: `Structured beginner-friendly study guide for ${topicDoc.name} tailored to ${trackData.name}.`,
@@ -122,6 +135,7 @@ async function seedTrack(trackData, targetType) {
         `Focus on fundamentals before speed in ${topicDoc.name}.`,
         `Practice at least 10 mixed questions until accuracy reaches GREEN (>= 75%).`,
       ],
+      youtubeVideo: yt,
       interviewQuestions: [
         {
           question: `What are the most important fundamentals of ${topicDoc.name} for ${trackData.name}?`,
@@ -231,20 +245,27 @@ export async function runSeed({ force = false } = {}) {
   // Seed Demo Admin and Demo Student if not present
   const javaRole = trackBySlug.get('java-developer')?.doc;
 
-  const adminExists = await User.findOne({ email: 'admin@careerpath.ai' });
-  if (!adminExists) {
-    const adminHash = await bcrypt.hash('Admin@123', 10);
-    await User.create({
-      fullName: 'CareerPath Admin',
-      email: 'admin@careerpath.ai',
-      passwordHash: adminHash,
-      role: 'admin',
-      educationLevel: 'Graduate',
-      collegeName: 'CareerPath AI Platform',
-      graduationYear: 2024,
-      isEmailVerified: true,
-      isActive: true,
-    });
+  const adminCredentials = [
+    { email: 'admin@gmail.com', pass: 'admin@1234', name: 'System Administrator' },
+    { email: 'admin@careerpath.ai', pass: 'Admin@123', name: 'CareerPath Admin' },
+  ];
+
+  for (const adm of adminCredentials) {
+    const adminExists = await User.findOne({ email: adm.email });
+    if (!adminExists) {
+      const adminHash = await bcrypt.hash(adm.pass, 10);
+      await User.create({
+        fullName: adm.name,
+        email: adm.email,
+        passwordHash: adminHash,
+        role: 'admin',
+        educationLevel: 'Graduate',
+        collegeName: 'CareerPath AI Platform',
+        graduationYear: 2024,
+        isEmailVerified: true,
+        isActive: true,
+      });
+    }
   }
 
   const studentExists = await User.findOne({ email: 'student@careerpath.ai' });

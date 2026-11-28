@@ -20,6 +20,7 @@ import { LearningResourcesPage } from './pages/dashboard/LearningResourcesPage.j
 import { MyProgressPage } from './pages/dashboard/MyProgressPage.jsx';
 import { ProfilePage } from './pages/dashboard/ProfilePage.jsx';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage.jsx';
+import { AdminLoginPage } from './pages/admin/AdminLoginPage.jsx';
 
 export default function App() {
   return (
@@ -27,6 +28,7 @@ export default function App() {
       {/* Public Pages */}
       <Route path="/" element={<HomePage />} />
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/admin/login" element={<AdminLoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/verify-email" element={<VerifyEmailPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />

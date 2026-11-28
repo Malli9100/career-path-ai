@@ -25,12 +25,13 @@ before(async () => {
   studentToken = studentRes.body.token;
   studentUser = studentRes.body.user;
 
-  // Login demo admin
+  // Login demo admin (testing requested credentials: admin@gmail.com / admin@1234)
   const adminRes = await request(app).post('/api/auth/login').send({
-    email: 'admin@careerpath.ai',
-    password: 'Admin@123',
+    email: 'admin@gmail.com',
+    password: 'admin@1234',
   });
   assert.equal(adminRes.status, 200);
+  assert.equal(adminRes.body.user.role, 'admin');
   adminToken = adminRes.body.token;
 
   // Fetch career tracks

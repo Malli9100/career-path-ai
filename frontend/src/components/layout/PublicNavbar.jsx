@@ -31,6 +31,9 @@ export function PublicNavbar() {
           <a href="#how-it-works" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition">
             How It Works
           </a>
+          <Link to="/admin/login" className="hover:text-amber-600 dark:hover:text-amber-400 transition">
+            Admin Portal
+          </Link>
         </nav>
 
         <div className="flex items-center gap-3">

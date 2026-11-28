@@ -15,6 +15,11 @@ const learningMaterialSchema = new mongoose.Schema(
     content: { type: String, required: true },
     realWorldExamples: [{ type: String }],
     keyTakeaways: [{ type: String }],
+    youtubeVideo: {
+      url: { type: String, default: '' },
+      title: { type: String, default: '' },
+      channel: { type: String, default: '' },
+    },
     interviewQuestions: [interviewQaSchema],
     difficulty: {
       type: String,

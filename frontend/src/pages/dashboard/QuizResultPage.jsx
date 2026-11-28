@@ -9,6 +9,8 @@ import {
   RefreshCw,
   BookOpen,
   ArrowLeft,
+  Youtube,
+  ExternalLink,
 } from 'lucide-react';
 import { apiClient, getApiErrorMessage } from '../../api/client.js';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner.jsx';
@@ -242,6 +244,33 @@ export function QuizResultPage() {
                       <div className="whitespace-pre-line leading-relaxed">
                         {explanationText}
                       </div>
+
+                      {/* YouTube Video Preparation Recommendation */}
+                      {tb.recommendedYoutube?.url && (
+                        <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <span className="p-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400">
+                              <Youtube className="w-4 h-4" />
+                            </span>
+                            <div>
+                              <p className="font-semibold text-slate-800 dark:text-slate-200">
+                                {tb.recommendedYoutube.title || `${tb.topicName} Preparation Guide`}
+                              </p>
+                              <p className="text-[10px] text-slate-400">
+                                Recommended YouTube Tutorial · {tb.recommendedYoutube.channel || 'Video Resource'}
+                              </p>
+                            </div>
+                          </div>
+                          <a
+                            href={tb.recommendedYoutube.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-xs font-bold text-rose-600 hover:text-rose-700 bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 px-2.5 py-1.5 rounded-lg transition shrink-0"
+                          >
+                            Watch Tutorial <ExternalLink className="w-3 h-3" />
+                          </a>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>

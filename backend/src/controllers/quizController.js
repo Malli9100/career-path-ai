@@ -10,6 +10,7 @@ import {
   updateUserProgressAfterQuiz,
 } from '../services/analyticsService.js';
 import { generateWeakTopicExplanation } from '../services/aiService.js';
+import { TOPIC_YOUTUBE_RESOURCES } from '../seed/seedContent.js';
 
 export const generateQuizSchema = z.object({
   targetType: z.enum(['role', 'exam']),
@@ -248,8 +249,13 @@ export async function submitQuiz(req, res, next) {
         const status = classifyTopicStatus(percentage);
         let aiExplanation = '';
         let aiSource = '';
+        let recommendedYoutube = {
+          url: '',
+          title: '',
+          channel: '',
+        };
 
-        // If score is low (< 75% i.e. YELLOW or RED), automatically generate AI diagnostic concept explanation
+        // If score is low (< 75% i.e. YELLOW or RED), automatically generate AI diagnostic concept explanation & attach YouTube resources
         if (status === 'RED' || status === 'YELLOW') {
           try {
             const material = await LearningMaterial.findOne({
@@ -257,6 +263,18 @@ export async function submitQuiz(req, res, next) {
               topicSlug: tb.topicSlug,
               isActive: true,
             }).lean();
+
+            if (material?.youtubeVideo?.url) {
+              recommendedYoutube = material.youtubeVideo;
+            } else if (TOPIC_YOUTUBE_RESOURCES[tb.topicSlug]) {
+              recommendedYoutube = TOPIC_YOUTUBE_RESOURCES[tb.topicSlug];
+            } else {
+              recommendedYoutube = {
+                url: `https://www.youtube.com/results?search_query=${encodeURIComponent(tb.topicName + ' ' + attempt.targetName + ' preparation tutorial')}`,
+                title: `${tb.topicName} Full Tutorial for ${attempt.targetName}`,
+                channel: 'YouTube Learning Resource',
+              };
+            }
 
             const explanationResult = await generateWeakTopicExplanation({
               topicName: tb.topicName,
@@ -278,6 +296,7 @@ export async function submitQuiz(req, res, next) {
           status,
           aiExplanation,
           aiSource,
+          recommendedYoutube,
         };
       })
     );

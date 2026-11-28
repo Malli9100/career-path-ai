@@ -157,13 +157,12 @@ export function LoginPage() {
               >
                 Demo Student
               </button>
-              <button
-                type="button"
-                onClick={() => fillDemo('admin@careerpath.ai', 'Admin@123')}
-                className="btn-secondary text-xs py-2"
+              <Link
+                to="/admin/login"
+                className="btn-secondary text-xs py-2 text-center text-amber-700 dark:text-amber-400 hover:border-amber-400"
               >
-                Demo Admin
-              </button>
+                Admin Portal →
+              </Link>
             </div>
           </div>
 

@@ -36,6 +36,8 @@ export function RegisterPage() {
   const [registeredEmail, setRegisteredEmail] = useState('');
   const [devVerifyToken, setDevVerifyToken] = useState('');
 
+  const [confirmingOnDevice, setConfirmingOnDevice] = useState(false);
+
   const updateField = (key) => (e) => setForm((prev) => ({ ...prev, [key]: e.target.value }));
 
   const handleSubmit = async (e) => {
@@ -57,11 +59,25 @@ export function RegisterPage() {
       if (res.data.verificationTokenPreview) {
         setDevVerifyToken(res.data.verificationTokenPreview);
       }
-      showToast('Registration successful! Please check your email to confirm your account.', 'success');
+      showToast('Registration successful! Please confirm your email.', 'success');
     } catch (err) {
       setError(getApiErrorMessage(err));
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleInstantConfirmOnDevice = async () => {
+    if (!devVerifyToken) return;
+    setConfirmingOnDevice(true);
+    try {
+      await apiClient.post('/auth/verify-email', { token: devVerifyToken });
+      showToast('Email verified successfully! You can now sign in.', 'success');
+      navigate('/login');
+    } catch (err) {
+      showToast(getApiErrorMessage(err), 'error');
+    } finally {
+      setConfirmingOnDevice(false);
     }
   };
 
@@ -98,23 +114,30 @@ export function RegisterPage() {
                 <CheckCircle2 className="w-4 h-4 text-amber-600" /> Confirmation Required Before Login
               </div>
               <p>
-                1. Open the email app on your <strong>mobile phone or computer</strong>.<br />
-                2. Click the <strong>Confirm Email Address</strong> button in the email.<br />
-                3. Once verified, you will be redirected to log in directly into your personalized dashboard.
+                1. Check the inbox (or spam folder) for <strong>{registeredEmail}</strong> on your mobile phone or computer.<br />
+                2. Click the <strong>Confirm Email Address</strong> button to activate your account.<br />
+                3. If the email has not arrived yet, you can also <strong>confirm immediately on this device below</strong>!
               </p>
             </div>
 
             {devVerifyToken && (
-              <div className="mb-6 p-3.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-left text-xs text-indigo-900 dark:text-indigo-300">
-                <p className="font-bold flex items-center gap-1.5 mb-1">
-                  <Sparkles className="w-3.5 h-3.5" /> Quick Dev Verification Link:
+              <div className="mb-6 p-4 rounded-xl bg-gradient-to-r from-emerald-50 to-teal-50 dark:from-emerald-950/40 dark:to-teal-950/40 border border-emerald-300 dark:border-emerald-800 text-left space-y-2 shadow-xs">
+                <p className="font-bold text-sm text-emerald-900 dark:text-emerald-200 flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                  Email not received? Confirm Right Here:
                 </p>
-                <Link
-                  to={`/verify-email?token=${devVerifyToken}`}
-                  className="text-indigo-600 dark:text-indigo-400 font-semibold underline break-all hover:text-indigo-800"
+                <p className="text-xs text-emerald-800 dark:text-emerald-300">
+                  Click the button below to verify your email instantly on this device without waiting for your email provider:
+                </p>
+                <button
+                  type="button"
+                  onClick={handleInstantConfirmOnDevice}
+                  disabled={confirmingOnDevice}
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 text-xs shadow-sm transition active:scale-[0.99]"
                 >
-                  Click here to confirm directly on this device
-                </Link>
+                  <Sparkles className="w-4 h-4" />
+                  {confirmingOnDevice ? 'Confirming On This Device...' : 'Click Here To Confirm On This Device & Login'}
+                </button>
               </div>
             )}
 

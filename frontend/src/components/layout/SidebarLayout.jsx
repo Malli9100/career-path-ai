@@ -27,8 +27,8 @@ const NAV_ITEMS = [
   { to: '/government-exams', label: 'Government Exams', icon: Landmark },
   { to: '/software-roles', label: 'Software Roles', icon: Code2 },
   { to: '/practice-quizzes', label: 'Practice Quizzes', icon: ClipboardCheck },
+  { to: '/learning-resources', label: 'Learning Materials', icon: BookOpen },
   { to: '/mock-interviews', label: 'Mock Interviews', icon: Mic },
-  { to: '/learning-resources', label: 'Learning Resources', icon: BookOpen },
   { to: '/my-progress', label: 'My Progress', icon: TrendingUp },
   { to: '/profile', label: 'Profile', icon: UserCircle },
 ];

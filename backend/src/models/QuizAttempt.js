@@ -28,6 +28,11 @@ const topicBreakdownSchema = new mongoose.Schema(
     status: { type: String, enum: ['GREEN', 'YELLOW', 'RED'], required: true },
     aiExplanation: { type: String, default: '' },
     aiSource: { type: String, default: '' },
+    recommendedYoutube: {
+      url: { type: String, default: '' },
+      title: { type: String, default: '' },
+      channel: { type: String, default: '' },
+    },
   },
   { _id: false }
 );

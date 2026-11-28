@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { BookOpen, CheckCircle2, Sparkles, ChevronDown, ChevronUp } from 'lucide-react';
+import { BookOpen, CheckCircle2, Sparkles, ChevronDown, ChevronUp, Youtube, ExternalLink } from 'lucide-react';
 import { apiClient, getApiErrorMessage } from '../../api/client.js';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner.jsx';
 import { TopicStatusBadge } from '../../components/common/TopicStatusBadge.jsx';
@@ -180,6 +180,33 @@ export function LearningResourcesPage() {
                             <li key={i}>{ex}</li>
                           ))}
                         </ul>
+                      </div>
+                    )}
+
+                    {/* YouTube Video Preparation Tutorial Link */}
+                    {mat.youtubeVideo?.url && (
+                      <div className="p-4 rounded-xl bg-rose-50/60 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                            <Youtube className="w-5 h-5" />
+                          </div>
+                          <div>
+                            <h4 className="text-sm font-bold text-slate-900 dark:text-white">
+                              {mat.youtubeVideo.title || `${mat.title} Video Tutorial`}
+                            </h4>
+                            <p className="text-xs text-slate-500 dark:text-slate-400">
+                              Recommended preparation video · {mat.youtubeVideo.channel || 'YouTube'}
+                            </p>
+                          </div>
+                        </div>
+                        <a
+                          href={mat.youtubeVideo.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-xs transition"
+                        >
+                          Watch on YouTube <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
                       </div>
                     )}
 

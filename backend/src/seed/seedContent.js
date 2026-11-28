@@ -1,5 +1,137 @@
 // Curated Learning Materials & Mock Interviews seed templates
 
+export const TOPIC_YOUTUBE_RESOURCES = {
+  // Java & Programming
+  'collections-framework': {
+    url: 'https://www.youtube.com/watch?v=viTHc_4XfCA',
+    title: 'Java Collections Framework Complete Tutorial',
+    channel: 'Telusko',
+  },
+  'core-java': {
+    url: 'https://www.youtube.com/watch?v=eIrMbAQSU34',
+    title: 'Java Tutorial for Beginners (Full Course)',
+    channel: 'Programming with Mosh',
+  },
+  'oop-concepts': {
+    url: 'https://www.youtube.com/watch?v=pTB0EiLXUC8',
+    title: 'Object Oriented Programming (OOP) in Java',
+    channel: 'freeCodeCamp.org',
+  },
+  'dsa': {
+    url: 'https://www.youtube.com/watch?v=8hly31xKli0',
+    title: 'Data Structures and Algorithms in Java Full Course',
+    channel: 'freeCodeCamp.org',
+  },
+  'exception-handling': {
+    url: 'https://www.youtube.com/watch?v=1XAfapkNyjk',
+    title: 'Java Exception Handling Tutorial with Examples',
+    channel: 'Telusko',
+  },
+  'sql': {
+    url: 'https://www.youtube.com/watch?v=HXV3zeRR3h4',
+    title: 'SQL Tutorial - Full Database Course for Beginners',
+    channel: 'freeCodeCamp.org',
+  },
+  'java-interview-concepts': {
+    url: 'https://www.youtube.com/watch?v=mQmsRkL_sYg',
+    title: 'Top Java Interview Questions and Answers',
+    channel: 'Java Guides',
+  },
+
+  // Python
+  'python-core': {
+    url: 'https://www.youtube.com/watch?v=_uQrJ0TkZlc',
+    title: 'Python Tutorial for Beginners - Full Course',
+    channel: 'Programming with Mosh',
+  },
+  'python-ds': {
+    url: 'https://www.youtube.com/watch?v=R-HLU9Fl5ug',
+    title: 'Python Data Structures & Collections Complete Guide',
+    channel: 'Corey Schafer',
+  },
+  'python-oop': {
+    url: 'https://www.youtube.com/watch?v=ZDa-Z5JzLYM',
+    title: 'Python OOP Tutorials - Classes and Instances',
+    channel: 'Corey Schafer',
+  },
+
+  // Frontend & React
+  'html-css': {
+    url: 'https://www.youtube.com/watch?v=G3e-cpL7ofc',
+    title: 'HTML & CSS Full Course for Beginners',
+    channel: 'SuperSimpleDev',
+  },
+  'js-core': {
+    url: 'https://www.youtube.com/watch?v=PkZNo7MFNFg',
+    title: 'Learn JavaScript - Full Course for Beginners',
+    channel: 'freeCodeCamp.org',
+  },
+  'react-hooks': {
+    url: 'https://www.youtube.com/watch?v=TNhaISOUy6Q',
+    title: 'React Hooks Course - Learn React Hooks in Depth',
+    channel: 'PedroTech',
+  },
+  'react-basics': {
+    url: 'https://www.youtube.com/watch?v=bMknfKXIFA8',
+    title: 'React Course - Beginner to Pro',
+    channel: 'freeCodeCamp.org',
+  },
+
+  // Backend & System Design
+  'rest-http': {
+    url: 'https://www.youtube.com/watch?v=-MTSQjw5DrM',
+    title: 'REST API Concepts and Examples',
+    channel: 'Web Dev Simplified',
+  },
+  'auth-security': {
+    url: 'https://www.youtube.com/watch?v=7Q17ubqL20o',
+    title: 'JWT Authentication Tutorial with Node.js',
+    channel: 'Web Dev Simplified',
+  },
+  'system-scale': {
+    url: 'https://www.youtube.com/watch?v=xpDnVSmNFX0',
+    title: 'System Design for Beginners Course',
+    channel: 'freeCodeCamp.org',
+  },
+
+  // Govt Exams & General Studies
+  'indian-polity': {
+    url: 'https://www.youtube.com/watch?v=u3g7c6jMflQ',
+    title: 'Indian Polity by M. Laxmikanth Complete Summary',
+    channel: 'StudyIQ IAS',
+  },
+  'indian-history': {
+    url: 'https://www.youtube.com/watch?v=zHn1UfX-J6Q',
+    title: 'Modern Indian History Complete Marathon',
+    channel: 'StudyIQ IAS',
+  },
+  'ap-history': {
+    url: 'https://www.youtube.com/watch?v=yY_vD5qLh6c',
+    title: 'Andhra Pradesh History Complete APPSC Group 2 Classes',
+    channel: 'APPSC Preparation Hub',
+  },
+  'ap-economy': {
+    url: 'https://www.youtube.com/watch?v=N4tL71Yc10M',
+    title: 'AP Economy & Socio-Economic Survey APPSC Special',
+    channel: 'APPSC Study Academy',
+  },
+  'general-studies': {
+    url: 'https://www.youtube.com/watch?v=8VwQ9fT2aB0',
+    title: 'General Studies Complete Science & GK Revision',
+    channel: 'Adda247',
+  },
+  'ssc-quant': {
+    url: 'https://www.youtube.com/watch?v=cM3wQk_bB90',
+    title: 'Quantitative Aptitude Complete Fast Track for SSC & Banking',
+    channel: 'Careerwill',
+  },
+  'ssc-reasoning': {
+    url: 'https://www.youtube.com/watch?v=u6B93_uE4kQ',
+    title: 'Reasoning Masterclass Complete Course',
+    channel: 'Adda247',
+  },
+};
+
 export const LEARNING_MATERIALS_BY_SLUG = {
   'java-developer': [
     {
